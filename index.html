@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rajoles Rítmiques — Aulatech</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body class="min-h-screen text-slate-100 select-none overflow-x-hidden">
+  <div class="app-bg fixed inset-0 -z-10"></div>
+
+  <!-- ============ LANDING ============ -->
+  <section data-screen="landing" class="screen flex items-center justify-center min-h-screen px-6 py-10">
+    <div class="landing-wrap max-w-5xl w-full">
+
+      <div class="landing-hero">
+        <h1 class="landing-title">
+          Rajoles<br/>
+          <span class="landing-title-accent">Rítmiques</span>
+        </h1>
+        <p class="landing-tagline">
+          Fusiona figures musicals. Construeix compasos. Converteix-te en mestre del ritme amb un joc de lògica inspirat en <em>2048</em>.
+        </p>
+
+        <div class="landing-figures" aria-hidden="true">
+          <div class="lf-item" data-fig="semicorxera"></div>
+          <div class="lf-item" data-fig="corxera"></div>
+          <div class="lf-item" data-fig="negra"></div>
+          <div class="lf-item" data-fig="blanca"></div>
+          <div class="lf-item" data-fig="rodona"></div>
+        </div>
+
+        <div class="landing-cta">
+          <button id="cta-play" class="btn-hero btn-hero-primary">
+            <span class="btn-hero-label">
+              <span class="btn-hero-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </span>
+              Jugar
+            </span>
+            <span class="btn-hero-sub">Tria un nivell i comença</span>
+          </button>
+          <button id="cta-howto" class="btn-hero btn-hero-ghost">
+            <span class="btn-hero-label">
+              <span class="btn-hero-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4 2.1c-.9.5-1.5 1-1.5 2.4"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+              </span>
+              Com es juga
+            </span>
+            <span class="btn-hero-sub">Tutorial interactiu pas a pas</span>
+          </button>
+        </div>
+
+        <div class="landing-meta">
+          <div><strong>10</strong> nivells</div>
+          <div class="sep"></div>
+          <div><strong>8</strong> compasos diferents</div>
+          <div class="sep"></div>
+          <div><strong>Fusió</strong> amb puntet</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL SELECT ============ -->
+  <section data-screen="level-select" class="screen hidden min-h-screen px-6 py-10">
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <button class="glass-btn" data-nav="landing">← Inici</button>
+        <div class="text-center">
+          <p class="text-[10px] uppercase tracking-[0.3em] text-slate-400">Selecciona</p>
+          <h2 class="text-2xl font-semibold tracking-tight">Nivell</h2>
+        </div>
+        <button id="ls-howto" class="glass-btn">? Tutorial</button>
+      </div>
+
+      <div id="level-select-grid" class="level-select-grid"></div>
+
+      <div id="level-select-footer" class="level-select-footer"></div>
+
+      <p class="text-center text-xs text-slate-500 mt-4">Completa cada nivell per desbloquejar el següent. Nivells 9 i 10 combinen compasos aleatòriament.</p>
+    </div>
+  </section>
+
+  <!-- ============ TUTORIAL ============ -->
+  <section data-screen="tutorial" class="screen hidden min-h-screen px-4 py-6">
+    <div class="max-w-5xl mx-auto">
+      <header class="tut-header">
+        <button class="glass-btn" data-nav="landing">← Sortir</button>
+        <div class="tut-progress-wrap">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] uppercase tracking-[0.25em] text-slate-400">Tutorial interactiu</span>
+            <span class="text-xs text-slate-300">Pas <span id="tut-step-num">1</span><span class="text-slate-500">/<span id="tut-step-total">7</span></span></span>
+          </div>
+          <div class="tut-progress"><div id="tut-progress-bar" class="tut-progress-bar"></div></div>
+        </div>
+        <div class="w-16"></div>
+      </header>
+
+      <div class="tut-grid">
+        <div class="glass-panel p-6 tut-instructions">
+          <p class="tut-chip" id="tut-chip">Pas 1</p>
+          <h2 id="tut-title" class="tut-title">...</h2>
+          <p id="tut-text" class="tut-text">...</p>
+
+          <div id="tut-figures-row" class="tut-figures-row hidden"></div>
+
+          <div id="tut-measure-wrap" class="hidden">
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-400 mb-2">Compàs actiu</p>
+            <div id="tut-measure" class="measure-card active"></div>
+          </div>
+
+          <div id="tut-hint" class="tut-hint hidden"></div>
+          <div id="tut-success" class="tut-success hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+            <span>Perfecte! Pas completat</span>
+          </div>
+
+          <div class="tut-actions">
+            <button id="tut-reset" class="glass-btn">Reiniciar pas</button>
+            <button id="tut-next" class="glass-btn-primary" disabled>Següent →</button>
+          </div>
+        </div>
+
+        <div class="glass-panel p-4 tut-stage" id="tut-stage">
+          <div class="text-[10px] uppercase tracking-[0.25em] text-slate-400 mb-2 text-center">Tauler de pràctica</div>
+          <div data-board-slot="tutorial" class="flex items-center justify-center"></div>
+
+          <div id="tut-eraser-wrap" class="hidden mt-3">
+            <button id="tut-btn-eraser" class="powerup-btn" data-eraser>
+              <span class="powerup-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.7 13.3L10.6 23.4l-7.1-7.1L13.6 6.2a2 2 0 0 1 2.8 0l4.3 4.3a2 2 0 0 1 0 2.8z"/>
+                  <path d="M14 9l7 7"/>
+                  <path d="M10.6 23.4H21"/>
+                </svg>
+              </span>
+              <span class="powerup-text">
+                <span class="powerup-name">Borrador</span>
+                <span class="eraser-hint">Elimina una rajola</span>
+              </span>
+              <span class="eraser-cost">50 pt</span>
+            </button>
+          </div>
+
+          <p class="text-center text-xs text-slate-500 mt-3" id="tut-controls-hint">Fletxes ↑ ↓ ← → · Llisca amb el dit</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section data-screen="game" class="screen hidden">
+    <header class="px-6 py-5">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+        <button class="glass-btn" data-nav="landing">← Inici</button>
+        <div class="flex items-center gap-3">
+          <div class="brand-logo-sm">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
+          </div>
+          <h1 class="text-lg font-semibold tracking-tight leading-tight">Rajoles Rítmiques</h1>
+        </div>
+        <nav class="flex items-center gap-2">
+          <button id="btn-help" class="glass-btn" title="Tutorial">?</button>
+          <button id="btn-menu" class="glass-btn">Nivells</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="px-4 pb-10">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-[1fr_auto] gap-6 items-start">
+
+        <section class="glass-panel p-5 flex flex-col gap-5 order-2 lg:order-1">
+          <div class="flex items-end justify-between gap-4 flex-wrap">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.25em] text-slate-400">Nivell</p>
+              <h2 id="level-title" class="text-2xl font-semibold tracking-tight">1 · Compàs 2/4</h2>
+            </div>
+            <div class="flex items-stretch gap-2">
+              <div class="score-card">
+                <div class="score-label">Punts</div>
+                <div class="score-value" id="score-current">0</div>
+              </div>
+              <div class="score-card best">
+                <div class="score-label">Millor</div>
+                <div class="score-value" id="score-best">0</div>
+              </div>
+              <div class="score-card">
+                <div class="score-label">Compasos</div>
+                <div class="score-value"><span id="compasos-done">0</span><span class="score-value-sub">/4</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-400 mb-2">Compasos a omplir</p>
+            <div id="measures" class="grid grid-cols-4 gap-3"></div>
+          </div>
+
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-400 mb-2">Peça requerida ara</p>
+            <div id="current-target" class="glass-inner p-4 flex items-center gap-4 min-h-[72px]"></div>
+          </div>
+
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-400 mb-2">Potenciador</p>
+            <button id="btn-eraser" class="powerup-btn" data-eraser>
+              <span class="powerup-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.7 13.3L10.6 23.4l-7.1-7.1L13.6 6.2a2 2 0 0 1 2.8 0l4.3 4.3a2 2 0 0 1 0 2.8z"/>
+                  <path d="M14 9l7 7"/>
+                  <path d="M10.6 23.4H21"/>
+                </svg>
+              </span>
+              <span class="powerup-text">
+                <span class="powerup-name">Borrador</span>
+                <span class="eraser-hint">Elimina una rajola</span>
+              </span>
+              <span class="eraser-cost">50 pt</span>
+            </button>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-reset" class="glass-btn flex-1">Reiniciar nivell</button>
+            <button id="btn-menu-inline" class="glass-btn flex-1">Canviar nivell</button>
+          </div>
+
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Mou les rajoles amb les fletxes o llisca amb el dit. Fusiona figures iguals o una figura amb la seva meitat per generar figures amb puntet. Fes clic a una rajola ressaltada per dipositar-la al compàs actiu.
+          </p>
+        </section>
+
+        <section class="order-1 lg:order-2">
+          <div class="glass-panel p-4 mx-auto inline-block">
+            <div data-board-slot="game"></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ SHARED BOARD ============ -->
+  <div id="board" class="board" tabindex="0"></div>
+
+  <!-- ============ MODALS ============ -->
+  <div id="win-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-6">
+    <div class="glass-panel max-w-md w-full p-6 text-center space-y-4">
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/40">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h2 class="text-2xl font-semibold">Nivell completat!</h2>
+      <p id="win-text" class="text-slate-300 text-sm"></p>
+      <div class="flex gap-2 pt-2">
+        <button id="win-replay" class="glass-btn flex-1">Repetir</button>
+        <button id="win-menu" class="glass-btn flex-1">Nivells</button>
+        <button id="win-next" class="glass-btn-primary flex-1">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lose-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-6">
+    <div class="glass-panel max-w-md w-full p-6 text-center space-y-4">
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-600 flex items-center justify-center shadow-lg shadow-rose-900/40">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 text-white" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </div>
+      <h2 class="text-2xl font-semibold">Sense moviments</h2>
+      <p class="text-slate-300 text-sm">El tauler està ple i no hi ha cap fusió ni peça vàlida per dipositar. Reinicia el nivell per continuar.</p>
+      <button id="lose-retry" class="glass-btn-primary w-full">Reiniciar nivell</button>
+    </div>
+  </div>
+
+  <script src="game.js?v=8"></script>
+</body>
+</html>
